@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>B02_03</title>
+</head>
+<body>
+
+<div id="text">
+    <p id="paragraph-1">
+        <span id="sentence-1">
+            Sentence 1
+        </span>
+        <span id="sentence-2">
+            Sentence 2
+        </span>
+        <span id="sentence-3">
+            Sentence 3
+        </span>
+    </p>
+    <p id="paragraph-2">
+        <span id="sentence-4">
+            Sentence 4
+        </span>
+        <span id="sentence-5">
+            Sentence 5
+        </span>
+
+    </p>
+</div>
+<button id="new-paragraph-btn" onclick="addParagraph()">Новий параграф</button>
+
+<script>
+    const div = document.getElementById("text");
+    div.querySelectorAll("p").forEach(p => {
+        addButtonsToParagraph(p);
+    });
+
+    document.getElementById("text").addEventListener("click", (e) => {
+        if (e.target.tagName.toLowerCase() === "span") {
+            console.log("Клік по span з id:", e.target.id);
+            changeToInput(e.target.id);
+        }
+    });
+
+    function changeToInput(id) {
+        const oldEl = document.getElementById(id);
+
+        makeInputFragmentFromSpan(oldEl);
+    }
+
+    function changeToSpan(id) {
+        const oldEl = document.getElementById(id);
+
+        document.getElementById(id + "-btn")?.remove();
+        document.getElementById(id + "-btn-remove")?.remove();
+        if (!oldEl.value) {
+            const parent = oldEl.parentElement;
+            oldEl.remove();
+            if (!parent.querySelector("span")) {
+                parent.remove(); // видаляємо p, якщо span більше немає
+            }
+        }
+
+        const newEl = document.createElement("span");
+        newEl.id = oldEl.id;
+        newEl.textContent = oldEl.value.trim() + " ";
+
+        oldEl.replaceWith(newEl);
+    }
+
+    function generateRandomId(prefix = "el") {
+        let id;
+        do {
+            id = prefix + Math.floor(Math.random() * 1000000);
+        } while (document.getElementById(id));
+        return id;
+    }
+
+    function newSentence(oldId) {
+        changeToSpan(oldId)
+
+        const tempEl = document.createElement("input");
+        tempEl.setAttribute("id", generateRandomId("input-"));
+        const oldEl = document.getElementById(oldId);
+        oldEl.parentNode.insertBefore(tempEl, oldEl);
+
+        makeInputFragmentFromSpan(tempEl);
+    }
+
+    function makeInputFragmentFromSpan(oldEl) {
+        const newEl = document.createElement("input");
+        newEl.value = oldEl?.textContent?.trim() ?? "";
+        newEl.size = oldEl.textContent.length || 1;
+
+        const btn = document.createElement("button");
+        btn.textContent = "Нове речення";
+
+        const removeBtn = document.createElement("button");
+        removeBtn.textContent = "Видалити";
+
+        const id = oldEl.id;
+        newEl.id = id;
+        btn.id = id + "-btn";
+        removeBtn.id = id + "-btn-remove";
+
+        btn.onclick = () => newSentence(newEl.id);
+        removeBtn.onclick = () => {
+            newEl.value = "";
+            newEl.focus();
+        };
+
+        newEl.onblur = (e) => {
+            if (e.relatedTarget && (e.relatedTarget.id === btn.id || e.relatedTarget.id === removeBtn.id)) return;
+            changeToSpan(newEl.id);
+        };
+
+        oldEl.replaceWith(btn, newEl, removeBtn);
+
+        newEl.focus();
+    }
+
+    function addParagraph() {
+        const text = document.getElementById("text");
+        const newP = document.createElement("p");
+        text.appendChild(newP);
+        const tempEl = document.createElement("input");
+        tempEl.setAttribute("id", generateRandomId("input-"));
+        newP.appendChild(tempEl);
+
+        makeInputFragmentFromSpan(tempEl);
+        addButtonsToParagraph(newP)
+    }
+
+    function addButtonsToParagraph(p) {
+        const btn1 = document.createElement("button");
+        btn1.textContent = "+";
+        btn1.onclick = () => {
+            const tempEl = document.createElement("input");
+            tempEl.setAttribute("id", generateRandomId("input-"));
+            const lastSpan = p.querySelector("span:last-of-type")
+            if (lastSpan) lastSpan.after(tempEl)
+            else p.prepend(tempEl);
+            makeInputFragmentFromSpan(tempEl);
+        }
+
+        const btn2 = document.createElement("button");
+        btn2.textContent = "x";
+        btn2.onclick = () => p.remove();
+
+        p.appendChild(btn1);
+        p.appendChild(btn2);
+    }
+</script>
+</body>
+</html>

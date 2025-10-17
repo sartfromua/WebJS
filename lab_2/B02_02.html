@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>B02_02</title>
+</head>
+<body>
+<script>
+    // const startText = localStorage.getItem("text")
+    // if (startText) {
+    //     const input = document.getElementById('text_input');
+    //     input.textContent = startText
+    // }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const label = document.getElementById('text_output');
+        const startText = localStorage.getItem("text")
+        if (startText) {
+            label.textContent += startText
+        }
+    })
+
+
+    function saveToStorage() {
+        const input = document.getElementById('text_input');
+        console.log(input.value ?? 0)
+
+        localStorage.setItem("text", input.value)
+    }
+</script>
+<label for="text_input">
+    Enter your text:
+</label>
+<div>
+    <input id="text_input">
+    <button onclick="saveToStorage()">Save to storage</button>
+</div>
+<h2 id="text_output">
+    Previous text:
+</h2>
+</body>
+</html>
